@@ -1,0 +1,29 @@
+﻿jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout OpenVela source
+        uses: actions/checkout@v4
+        submodules: true
+
+      - name: Install compile dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y gcc-arm-none-eabi make gperf genromfs libncurses-dev flex bison
+
+      - name: Select GD32F427V‑eval nsh defconfig
+        run: |
+          ./tools/config.sh gd32f427v-eval:nsh
+
+      - name: Full compile
+        run: |
+          make -j$(nproc)
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GD32F427V-firmware
+          path: |
+            build/*.bin
+            build/*.hex
+            build/*.elf
